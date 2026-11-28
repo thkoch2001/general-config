@@ -1,5 +1,6 @@
-;; -*- lexical-binding: t; -*-
+;;; init --- thk init -*- lexical-binding: t; -*-
 
+;;; Commentary:
 ;; TODO use-package-compute-statistics to t, restart Emacs and call use-package-report
 
 ;; TODO review emacs/etc/presets/newcomers-presets-mode.el
@@ -162,7 +163,7 @@
   :hook
   ((markdown-mode . visual-line-mode))
   :config
-  (dolist (mode '(help-mode Info-mode))
+  (dolist (mode '(Custom-mode help-mode Info-mode ibuffer-mode elisp-refs-mode))
     (add-to-list 'quit-window-kill-buffer mode))
   )
 
@@ -185,8 +186,14 @@
   (thk-text-prog-mode-init)
   (flyspell-mode))
 
+(defun thk-nxml-mode-init ()
+  (display-line-numbers-mode)
+  (hs-minor-mode))
+
 (add-hook 'prog-mode-hook #'thk-prog-mode-init)
 (add-hook 'text-mode-hook #'thk-text-mode-init)
+;; nxml-mode derives from text mode
+(add-hook 'nxml-mode-hook #'thk-nxml-mode-init)
 
 (defun thk-emacs-lisp-init ()
   (rainbow-delimiters-mode)
@@ -230,7 +237,7 @@
   )
 
 ; args parameter necessary for 'after-change-functions
-(defun thk-transparency-scratch-hook (&rest args)
+(defun thk-transparency-scratch-hook (&rest _args)
   "hook to disable transparency in *scratch* buffer on first keypress"
   (if (= (buffer-size (current-buffer)) 0)
       (thk-desktop-on)
@@ -238,7 +245,7 @@
     )
   )
 
-(defun thk-transparency (&rest args)
+(defun thk-transparency (&rest _args)
   "transparency"
   (if (and
        (string= "*scratch*" (buffer-name))
@@ -375,6 +382,8 @@
 ;;   )
 
 (use-package helpful
+  :functions
+  helpful-callable helpful-variable helpful-key
   :ensure t
   :bind (
     ("C-h f" . 'helpful-callable)
@@ -393,11 +402,20 @@
          ("C-c g" . 'magit-file-dispatch)
          )
   :custom
-  (magit-buffer-name-format " %x%M%v: %t%x")
+  ;; The below breaks fontification, font-lock-mode does not work in hidden
+  ;; buffers, see (magit--blob-normal-mode)
+  ;; (magit-buffer-name-format " %x%M%v: %t%x")
   (magit-show-process-buffer-hint nil)
+  (magit-generate-buffer-name-function #'thk-magit-generate-buffer-name-function)
   :config
+  (defun thk-magit-generate-buffer-name-function (mode &optional value)
+    (let ((n (magit-generate-buffer-name-default-function mode value)))
+      (if (eq mode 'magit-process-mode)
+          (concat " *" n "*")
+        n)))
   (dolist (mode '(magit-diff-mode))
     (add-to-list 'quit-window-kill-buffer mode))
+  (transient-insert-suffix 'magit-push "o" '("i" magit-push-implicitly))
   )
 
 ;; maybe set line-spacing 0.2
@@ -555,8 +573,11 @@ STRING, TABLE, PRED and POINT are the usual `try-completion' args."
   )
 
 (use-package term-sessions
-  :load-path
-  "/home/thk/git/emacs-term-sessions"
+  :vc (:url "https://github.com/ArthurHeymans/emacs-term-sessions.git"
+       :rev "04c3b897957df4891663fabfb7f44193c42165d9")
+  :functions
+  term-sessions-list--entry-at-point
+  term-sessions-open
   :custom
   (term-sessions-history-lines 1000)
   (term-sessions-preferred-frontend 'ghostel)
@@ -601,7 +622,7 @@ STRING, TABLE, PRED and POINT are the usual `try-completion' args."
   )
 
 (use-package treemacs
-  :config
+  :custom
   (treemacs-follow-mode t)
   (treemacs-filewatch-mode t)
   (treemacs-git-mode 'simple)
@@ -611,8 +632,8 @@ STRING, TABLE, PRED and POINT are the usual `try-completion' args."
 
 (use-package trust-manager
   :defer 1
-  :config
-  (trust-manager-mode 1))
+  :custom
+  (trust-manager-mode t))
 
 (use-package uniquify
   :custom
@@ -698,7 +719,3 @@ allows overriding this regexp."
   (if outline-regexp
       (occur (concat "^\\(?:" outline-regexp "\\)"))
     (user-error "No outline regexp defined"))))
-
-
-
-

@@ -1,11 +1,5 @@
 { pkgs, upkgs, ... }:
 let
-  rau = import (pkgs.fetchFromGitHub {
-    owner = "thkoch2001";
-    repo = "rau";
-    rev = "refs/heads/master";
-    hash = "sha256-rVtk5fpxgd21FZX8Vu8sO8ft/FHAxK94afcvyiyAxF4=";
-  });
   emacs-gpu = pkgs.callPackage (import ./packages/emacs-gpu.nix) {
     pkgs=upkgs;
   };
@@ -33,6 +27,7 @@ with pkgs; (emacsPackagesFor emacs).emacsWithPackages (
     # haskell-mode
     helpful
     keycast # TODO https://github.com/tarsius/keycast
+    lgr # dependency of rau
     literate-calc-mode # TODO https://irreal.org/blog/?p=14195
     magit
     markdown-mode
@@ -55,15 +50,12 @@ with pkgs; (emacsPackagesFor emacs).emacsWithPackages (
     yasnippet-snippets
     zig-mode
   ]) ++ (with epkgs.nongnuPackages; [
-    eat # emulate a terminal https://codeberg.org/akib/emacs-eat
+    # eat # emulate a terminal https://codeberg.org/akib/emacs-eat
     # TODO
     # https://www.grothe.us/presentations/emacsconf-202512-emacs-private-ai.pdf
     # gptel
     ws-butler
   ]) ++ [
-    (callPackage rau {
-      inherit pkgs;
-    })
     upkgs.emacsPackages.elfeed
     # TODO
     # https://github.com/dakra/ghostel

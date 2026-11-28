@@ -12,8 +12,6 @@ Requires=river.service
 ExecSearchPath=/run/current-system/sw/bin
 Type=simple
 Slice=session.slice
-Environment=RAUDEV=t
-#Environment=WAYLAND_DEBUG=1
 ExecStart=emacs --load=%E/emacs/rau-init.el
 WorkingDirectory=%h
 

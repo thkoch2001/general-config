@@ -278,6 +278,7 @@ in
     "/" = {
       device = "/dev/disk/by-label/NixOS-Root";
       fsType = "btrfs";
+      options = [ "noatime" ];
     };
 
     "/boot" = {
@@ -336,7 +337,10 @@ in
     };
     optimise.automatic = false;
     settings = {
+      cores = 1;
       extra-experimental-features = [ "flakes" "nix-command" ];
+      max-jobs = 1;
+      max-substitution-jobs = 1;
       trusted-users = [ "@wheel" ];
       use-xdg-base-directories = true;
     };
@@ -349,9 +353,11 @@ in
     overlays = [
       (final: prev: {
         ladybird = upkgs.ladybird;
+        mpv = upkgs.mpv; # issue 18347
         river = upkgs.river;
         wpaperd = upkgs.wpaperd;
-        yt-dlp = upkgs.yt-dlp;
+        #        yt-dlp = upkgs.yt-dlp;
+        yt-dlp = upkgs.callPackage (import ./packages/yt-dlp.nix) {};
       })
       (import ./lib/autopatch.nix { inherit lib; patchesDir = ./patches; })
     ];
@@ -436,6 +442,9 @@ in
     gnome.gcr-ssh-agent.enable = lib.mkForce false; # seems this gets enabled by niri?
     graphical-desktop.enable = true;
     libinput.enable = true;
+    logind.settings.Login = {
+      RuntimeDirectorySize = "33%";
+    };
     ollama = {
       enable = true;
       environmentVariables = {

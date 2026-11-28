@@ -26,16 +26,6 @@ Only runs in GUI mode to prevent duplicate output in terminal/batch modes."
 
 (defvar rau-running-commit)
 
-(if (not (equal "t" (getenv "RAUDEV")))
-    (message "loading rau from Emacs load path")
-  (message "loading rau from git")
-  ;; (add-hook 'kill-emacs-hook #'my-dump-logs-on-exit)
-  (setq rau-running-commit (vc-working-revision "/home/thk/git/rau/rau.el"))
-  (add-to-list 'load-path "/home/thk/git/rau")
-  ;; (setq rau-debug t)
-  ;; (setq ewc-debug t)
-  )
-
 (defun thk-bury ()
   (interactive)
   (if (string= "*scratch*" (buffer-name))
@@ -101,6 +91,8 @@ Only runs in GUI mode to prevent duplicate output in terminal/batch modes."
 
 (setopt rau-backend-init-file
         (expand-file-name "rau-be-init.el" (file-name-directory load-file-name)))
+(setopt rau-menu-bar-height 24)
+(setopt rau-tool-bar-height 42)
 
 (defun thk-init-rau-mode ()
   (when (eq major-mode 'rau-mode)
@@ -109,8 +101,21 @@ Only runs in GUI mode to prevent duplicate output in terminal/batch modes."
         (mode-line-invisible-mode)
       (setq mode-line-format nil))))
 
+;; `(use-package rau
+;;    ,@(if (equal "t" (getenv "RAUDEV"))
+;;           `(:load-path "/home/thk/git/rau")
+;;         `(:vc (:url "https://github.com/thkoch2001/rau.git"
+;;                :newest)))
+;;(add-to-list 'load-path "/home/thk/git/rau")
+
 (use-package rau
+  :load-path "/home/thk/git/rau"
+  ;;:vc (:url "https://github.com/thkoch2001/rau.git"
+  ;;     :rev :newest)
+  ;;:vc "https://github.com/thkoch2001/rau.git"
   :demand t
+  :autoload rau-enable
+  :commands rau-enable
   :custom
   (tab-bar-select-tab-modifiers '(super))
   :hook
@@ -132,10 +137,15 @@ Only runs in GUI mode to prevent duplicate output in terminal/batch modes."
   )
 
 (print "rau enable" #'external-debugging-output)
-(rau-enable) ; must be called after changes to rau-intercept-prefixes
+(rau-enable)
 (print "after rau enable" #'external-debugging-output)
 
 (use-package xdg-launcher)
+
+;; Make ace-window.el numbering predictable
+(defun thk-rau-frame-position (frame)
+  (frame-parameter frame 'rau--frame-position))
+(advice-add 'frame-position :override #'thk-rau-frame-position)
 
 ;; (defun thk-get-ednc-popup-frame-params ()
 ;;   `((parent-frame . ,(when-let* ((output-wl (rau--state-default-output-wl rau--state))
