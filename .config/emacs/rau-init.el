@@ -116,7 +116,9 @@
 
 (rau-enable)
 
-(use-package xdg-launcher)
+(use-package xdg-launcher
+  :vc (:url "https://github.com/emacs-exwm/xdg-launcher"
+       :rev "b4910f4666e979a1cf26a7fc5b2d28b574cfbc96"))
 
 ;; Make ace-window.el numbering predictable
 (defun thk-rau-frame-position (frame)
