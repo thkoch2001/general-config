@@ -163,7 +163,8 @@
   :hook
   ((markdown-mode . visual-line-mode))
   :config
-  (dolist (mode '(Custom-mode help-mode Info-mode ibuffer-mode elisp-refs-mode))
+  (dolist (mode '(Custom-mode help-mode Info-mode ibuffer-mode
+                  elisp-refs-mode process-menu-mode))
     (add-to-list 'quit-window-kill-buffer mode))
   )
 
@@ -336,6 +337,9 @@
      ("http://planet.debian.org/rss20.xml" it)
      ("https://www.anti-spiegel.ru/feed" news)
      ("https://media.ccc.de/updates.rdf" it)
+     ("https://ploum.net/atom_en.xml" it)
+     ("https://ghuntley.com/rss/" it)
+     ("https://fzakaria.com/feed.xml" it)
     )
    (elfeed-set-max-connections 1))
   :config
@@ -583,7 +587,8 @@ STRING, TABLE, PRED and POINT are the usual `try-completion' args."
   (term-sessions-preferred-frontend 'ghostel)
   :config
   (add-to-list 'display-buffer-alist
-               '("^\\*term-session:" . ((display-buffer-reuse-window
+               '("^\\*term-session:" . ((display-buffer-full-frame
+                                         display-buffer-reuse-window
                                          display-buffer-in-tab)
                                         . ((reusable-frames . t)))))
   (add-to-list 'quit-window-kill-buffer 'term-sessions-list-mode)

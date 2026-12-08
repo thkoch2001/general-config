@@ -2,29 +2,6 @@
 (require 'cl-lib)
 
 (server-start)
-(print "running rau-init.el" #'external-debugging-output)
-(defun my-dump-buffer-to-fd (buffer-name fd-path)
-  "Write the contents of BUFFER-NAME to FD-PATH (e.g., /dev/stdout).
-Suppresses the 'Wrote file' message to keep the output clean."
-  (when (get-buffer buffer-name)
-    (with-current-buffer buffer-name
-      ;; inhibit-message prevents write-region from printing "Wrote /dev/stdout"
-      (let ((inhibit-message t))
-        (write-region (point-min) (point-max) fd-path nil)))))
-
-(defun my-dump-logs-on-exit ()
-  "Dump *Messages* to stdout and *Warnings* to stderr when Emacs exits.
-Only runs in GUI mode to prevent duplicate output in terminal/batch modes."
-  ;; In batch mode messages already go to stdout natively.
-  (when (display-graphic-p)
-    ;; 1. Dump *Messages* to stdout
-    (my-dump-buffer-to-fd "*Messages*" "/dev/stdout")
-
-    ;; 2. Dump *Warnings* to stderr if the buffer exists
-    (when (get-buffer "*Warnings*")
-      (my-dump-buffer-to-fd "*Warnings*" "/dev/stderr"))))
-
-(defvar rau-running-commit)
 
 (defun thk-bury ()
   (interactive)
@@ -87,6 +64,7 @@ Only runs in GUI mode to prevent duplicate output in terminal/batch modes."
         )
        ,(set "s-<return>" #'term-sessions-new)
        ,(set "S-s-<return>" #'term-sessions-list)
+       ,(set "s-SPC" #'rau-focus-last-floating)
        ))))
 
 (setopt rau-backend-init-file
@@ -129,16 +107,14 @@ Only runs in GUI mode to prevent duplicate output in terminal/batch modes."
          (lgr-set-layout
           (lgr-appender-journald)
           (lgr-layout-format
-           :format "%m"))))
+           :format "%g: %m"))))
     (let ((lgr (lgr-get-logger "rau")))
       (lgr-add-appender lgr appender)
       (lgr-set-threshold lgr lgr-level-warn)
       ))
   )
 
-(print "rau enable" #'external-debugging-output)
 (rau-enable)
-(print "after rau enable" #'external-debugging-output)
 
 (use-package xdg-launcher)
 
@@ -146,53 +122,3 @@ Only runs in GUI mode to prevent duplicate output in terminal/batch modes."
 (defun thk-rau-frame-position (frame)
   (frame-parameter frame 'rau--frame-position))
 (advice-add 'frame-position :override #'thk-rau-frame-position)
-
-;; (defun thk-get-ednc-popup-frame-params ()
-;;   `((parent-frame . ,(when-let* ((output-wl (rau--state-default-output-wl rau--state))
-;;                                  (frame-wl (rau--output-wl-frame-wl output-wl))
-;;                                  (role-data (rau--window-wl-role-data frame-wl)))
-;;                        (message "parent frame for notification found.")
-;;                        (rau--outputframe-emacs-frame role-data)))))
-
-;; ednc-popup unfortunately does not work, see
-;; https://codeberg.org/river/river/issues/1538
-
-;; (use-package ednc
-;;   :demand t
-;;   :config
-;;   (ednc-mode)
-;;   )
-
-;; (use-package ednc-popup
-;;   :demand t
-;;   :requires (ednc rau)
-;;   :hook rau--ready-hook
-;;   :load-path
-;;   "/home/thk/git/emacs-ednc-popup"
-;;   :config
-;;   (add-hook 'ednc-notification-presentation-functions #'ednc-popup-presentation-function)
-;;   :custom
-;;   (ednc-popup-frame-parameters-override-fn #'thk-get-ednc-popup-frame-params)
-;;   (ednc-popup-width 50)
-;;   (ednc-popup-timeout 30)
-;;   )
-;; ;; (notifications-notify :title "testt" :body "from emacs")
-
-;; https://superuser.com/questions/597076/gtk-3-menu-configuration-for-emacs
-;; https://emacs.stackexchange.com/questions/83022/adding-a-custom-toolbar-item-scaling-the-emacs-toolbar-icons
-
-; make it possible to use tool-bar and menu-bar, see https://codeberg.org/tazjin/rau/issues/18
-;; (defun rau--window-parameters (frame window)
-;;   (let*
-;;       ((edges (window-inside-absolute-pixel-edges window))
-;;        (toolbar-height 42)
-;;        (menu-height 24)
-;;        (offset (+ (if tool-bar-mode toolbar-height 0) (if menu-bar-mode menu-height 0)))
-;;        )
-;;     (rau-make-window-parameters
-;;      (buffer-local-value 'rau-window (window-buffer window))
-;;      frame
-;;      (nth 0 edges)
-;;      (+ (nth 1 edges) offset)
-;;      (- (nth 2 edges) (nth 0 edges))
-;;      (- (nth 3 edges) (nth 1 edges))))
