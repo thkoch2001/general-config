@@ -183,7 +183,7 @@ in
         # nix-prefetch-github
         # nmap
         obs-studio
-        ollama
+        # ollama
         openrsync
         # palemoon-bin # firefox fork https://www.palemoon.org/
         pandoc # e.g. markdown preview in emacs
@@ -192,6 +192,7 @@ in
         pass
         pavucontrol
         pinentry-qt # provided here, see ~/.gnupg/gpg-agent.conf
+        pijul
         # convert PDF to png images with
         # pdftoppm -png -r 300 $PDF $PREFIX
         poppler-utils
@@ -231,7 +232,7 @@ in
         # sqlite
         swayidle
         swaylock
-        # sweethome3d.application
+        sweethome3d.application
         # sweethome3d.furniture-editor
         # sweethome3d.textures-editor
         telegram-desktop
@@ -394,8 +395,8 @@ in
       };
     };
     firefox = {
-      enable = false;
-      package = pkgs.librewolf;
+      enable = true;
+      #package = pkgs.librewolf;
     };
     fish.enable = true; # make sure it's there even if it's also configured in home-manager
     gnupg.agent = {
@@ -407,11 +408,7 @@ in
     # ladybird.enable = true; # https://github.com/LadybirdBrowser/ladybird/issues/572#issuecomment-2242268172
     mosh.enable = true;
     # mtr.enable = true; # TODO network diagnostic https://www.bitwizard.nl/mtr/
-    rau = {
-      enable = lib.mkDefault true;
-      #rau_loglevel = "debug"; # defaults to info
-      #river_loglevel = "debug"; # defaults to info
-    };
+    rau.enable = lib.mkDefault true;
     # - `programs.ssh.startAgent' (defined in `/home/thk/.config/nixos/configuration.nix') and `services.gnome.gcr-ssh-agent.enable' (defined in `/nix/store/snl5y2ljnxfaz7a7hih2f67n1wvj69jk-nixos-26.05/nixos/nixos/modules/services/desktops/gnome/gcr-ssh-agent.nix') cannot both be enabled at the same time.
     # These options conflict because only one SSH agent can be installed at a time.
     ssh.startAgent = true;
@@ -445,7 +442,7 @@ in
     logind.settings.Login = {
       RuntimeDirectorySize = "33%";
     };
-    ollama = {
+    /*ollama = {
       enable = true;
       environmentVariables = {
         OLLAMA_KEEP_ALIVE = "120m";
@@ -453,7 +450,7 @@ in
       #loadModels
       #syncModels
       #alias ollama-flush='ollama run --keep-alive 0s' ?
-    };
+    };*/
     openssh.enable = false;
     pcscd.enable = true;
     pipewire = {

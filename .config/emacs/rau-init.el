@@ -1,6 +1,8 @@
 ;;; -*- lexical-binding: t; -*-
+
 (require 'cl-lib)
 
+;; A running server can help a lot to debug startup issues from the console
 (server-start)
 
 (defun thk-bury ()
@@ -67,11 +69,6 @@
        ,(set "s-SPC" #'rau-focus-last-floating)
        ))))
 
-(setopt rau-backend-init-file
-        (expand-file-name "rau-be-init.el" (file-name-directory load-file-name)))
-(setopt rau-menu-bar-height 24)
-(setopt rau-tool-bar-height 42)
-
 (defun thk-init-rau-mode ()
   (when (eq major-mode 'rau-mode)
     (setq cursor-type nil)
@@ -79,23 +76,17 @@
         (mode-line-invisible-mode)
       (setq mode-line-format nil))))
 
-;; `(use-package rau
-;;    ,@(if (equal "t" (getenv "RAUDEV"))
-;;           `(:load-path "/home/thk/git/rau")
-;;         `(:vc (:url "https://github.com/thkoch2001/rau.git"
-;;                :newest)))
-;;(add-to-list 'load-path "/home/thk/git/rau")
-
 (use-package rau
   :load-path "/home/thk/git/rau"
   ;;:vc (:url "https://github.com/thkoch2001/rau.git"
   ;;     :rev :newest)
-  ;;:vc "https://github.com/thkoch2001/rau.git"
   :demand t
-  :autoload rau-enable
-  :commands rau-enable
   :custom
   (tab-bar-select-tab-modifiers '(super))
+  (rau-backend-init-file
+   (expand-file-name "rau-be-init.el" (file-name-directory user-init-file)))
+  (rau-menu-bar-height 24)
+  (rau-tool-bar-height 42)
   :hook
   (rau-ready . thk-on-rau-ready)
   (rau-mode . thk-init-rau-mode)
@@ -112,15 +103,14 @@
       (lgr-add-appender lgr appender)
       (lgr-set-threshold lgr lgr-level-warn)
       ))
-  )
 
-(rau-enable)
+  ;; Make ace-window.el numbering predictable from left to right
+  (defun thk-rau-frame-position (frame)
+    (frame-parameter frame 'rau--frame-position))
+  (advice-add 'frame-position :override #'thk-rau-frame-position)
+
+  (rau-enable))
 
 (use-package xdg-launcher
   :vc (:url "https://github.com/emacs-exwm/xdg-launcher"
-       :rev "b4910f4666e979a1cf26a7fc5b2d28b574cfbc96"))
-
-;; Make ace-window.el numbering predictable
-(defun thk-rau-frame-position (frame)
-  (frame-parameter frame 'rau--frame-position))
-(advice-add 'frame-position :override #'thk-rau-frame-position)
+            :rev "b4910f4666e979a1cf26a7fc5b2d28b574cfbc96"))

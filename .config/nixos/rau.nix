@@ -69,17 +69,6 @@ in
 {
   options.programs.rau = {
     enable = lib.mkEnableOption "rau, an Emacs window manager for river";
-    rau_loglevel = lib.mkOption {
-      type = lib.types.str;
-      description = "log level for rau, will end up in RUST_LOG, see https://docs.rs/env_logger/latest/env_logger/";
-      default = "info";
-    };
-
-    river_loglevel = lib.mkOption {
-      type = lib.types.str;
-      description = "log level for river, [*error*|*warning*|*info*|*debug*]";
-      default = "info";
-    };
   };
 
   config = lib.mkIf cfg.enable {

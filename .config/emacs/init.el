@@ -65,6 +65,7 @@
   (menu-bar-mode nil)
   (outline-minor-mode-cycle t)
   (outline-minor-mode-use-buttons 'in-margins)
+  (proced-enable-color-flag t)
   (require-final-newline nil)
   (safe-local-variable-values '(
                                  (gac-automatically-push-p . t)
@@ -80,6 +81,7 @@
   (tab-bar-close-button-show nil)
   (tab-bar-new-tab-choice "*scratch*")
   (tab-bar-new-tab-to 'rightmost)
+  (tab-bar-select-restore-windows nil)
   (tab-bar-show 1)
   (tab-bar-tab-hints 1)
   (tab-width 4)
@@ -164,7 +166,7 @@
   ((markdown-mode . visual-line-mode))
   :config
   (dolist (mode '(Custom-mode help-mode Info-mode ibuffer-mode
-                  elisp-refs-mode process-menu-mode))
+                  elisp-refs-mode proced-mode process-menu-mode))
     (add-to-list 'quit-window-kill-buffer mode))
   )
 
