@@ -2,14 +2,6 @@
 let
   upkgs = (import <nixpkgs-unstable> { }).pkgs;
   thk-emacs = (import ./emacs.nix { inherit pkgs upkgs; });
-  thk-nur = import
-    (pkgs.fetchFromGitHub {
-      owner = "thkoch2001";
-      repo = "nur-packages";
-      rev = "e3afcb25c7539d47b52023057b7f6f99cd025af3";
-      hash = "sha256-pi9pakM7MujZZktPp7P5EJhEINPT3sFs2/H0mnJhdBQ=";
-    })
-    { inherit pkgs; };
   river-keyboard-layout-listener = pkgs.callPackage
     (pkgs.fetchFromGitHub {
       owner = "thkoch2001";
@@ -31,6 +23,7 @@ in
     ];
 
   boot = {
+    initrd.systemd.contents."/force-rebuild".text = "1";
     kernel.sysctl = {
       # https://knowledge.informatica.com/s/article/524270?language=en_US
       "kernel.yama.ptrace_scope" = 0;
@@ -56,16 +49,19 @@ in
   };
 
   documentation = {
-    dev.enable = false; # false is default TODO
+    dev.enable = false; # TODO
+    doc.enable = false; # TODO
     nixos.includeAllModules = true;
     man = {
       cache.enable = true;
+      enable = false; # TODO
       mandoc.settings.output.toc = true;
       # TODO      mandoc.enable = false; # man-db and mandoc can't be used as the default man page viewer at the same time!
     };
   };
 
   environment = {
+    etc."fish/ghostel.fish".source = thk-emacs.ghostelFish;
     homeBinInPath = true;
     localBinInPath = true;
     sessionVariables = {
@@ -99,23 +95,24 @@ in
         #   echo "Hello, ${config.home.username}!"
         # '')
         alacritty
-        audacity
+        # audacity
         (aspellWithDicts (d: [ d.de d.en d.ro d.ru ]))
-        bat # syntax highlighting cat https://github.com/sharkdp/bat
+        # bat # syntax highlighting cat https://github.com/sharkdp/bat
         bc # cli calculator
         (callPackage ./borg2.nix { })
         brightnessctl
         # cargo # rust package manager
-        chawan # TUI browser https://sr.ht/~bptato/chawan/
+        # chawan # TUI browser https://sr.ht/~bptato/chawan/
         chromium # needed although programs.enabled.chromius = true; ungoogled-chromium didn't work
         # clippy # rust lint tool, see https://github.com/rust-lang/rustlings/issues/2111
         copyq # clipboard manager
         # darcs
         # davfs2
+        deno # JS runtime for yt-dlp
         # detox
         # devenv
-        dillo
-        dillo-plus
+        # dillo
+        # dillo-plus
         dnsutils
         # dovecot_pigeonhole
         # duff
@@ -124,12 +121,12 @@ in
         evince
         ffmpeg
         # freecad
-        fuzzel # application launcher
         gcc # needed for rustc
         # ghc
-        gimp
+        # TODO: unavailable: ghostty-bin # install terminfo also for Emacs ghostel
+        # gimp
         gitFull # To also get gitk
-        git-annex
+        # git-annex
         # git-big-picture
         # git-imerge
         # glibcLocalesUtf8
@@ -144,7 +141,7 @@ in
         kanshi # wayland equivalent to autorandr
         kdePackages.akregator
         kdePackages.gwenview
-        kdePackages.kdenlive
+        # kdePackages.kdenlive
         # kdePackages.kgeography
         kdePackages.okular
         # kdePackages.pim-sieve-editor
@@ -153,13 +150,13 @@ in
         # hledger-ui
         # html-tidy
         # jdupes
-        josh # monorepos with git
+        # josh # monorepos with git
         jq
         # kdePackages.falkon # webbrowser
         # ladybird # webbrowser C++, needs to be installed via module?
         # klavaro
         libnotify # provides notify-send
-        libreoffice-fresh
+        libreoffice
         libwebp # for dwebp for telegram emacs client telega, to display stickers
         # libsecret # for msmtp
         # lingot
@@ -179,10 +176,11 @@ in
         networkmanagerapplet
         # newsboat
         nettools
+        nix-output-monitor
         nixpkgs-fmt
         # nix-prefetch-github
         # nmap
-        obs-studio
+        # obs-studio
         # ollama
         openrsync
         # palemoon-bin # firefox fork https://www.palemoon.org/
@@ -192,7 +190,7 @@ in
         pass
         pavucontrol
         pinentry-qt # provided here, see ~/.gnupg/gpg-agent.conf
-        pijul
+        # pijul # patch based VCS
         # convert PDF to png images with
         # pdftoppm -png -r 300 $PDF $PREFIX
         poppler-utils
@@ -210,8 +208,8 @@ in
         #   enableDaemon = false;
         #   monolithic = false;
         # };
-        quickemu # Quickly create and run optimised Windows, macOS and Linux virtual machines
-        qutebrowser
+        # quickemu # Quickly create and run optimised Windows, macOS and Linux virtual machines
+        # qutebrowser
         # redshift
         # reuse
         river
@@ -220,24 +218,24 @@ in
         # rustc # rust compiler
         # rustfmt
         # rustic # backup, see GitHub issue on --cacert option
-        rustup
-        samba # for file sharing to VMs, see quickemu
+        # rustup
+        # samba # for file sharing to VMs, see quickemu
         # sassc
         # screen-message
         # sequoia-sq
-        servo
+        # servo
         # sshfs
         # stack
         strace
         # sqlite
         swayidle
         swaylock
-        sweethome3d.application
+        # sweethome3d
         # sweethome3d.furniture-editor
         # sweethome3d.textures-editor
         telegram-desktop
         # termonad
-        tex_for_orgmode
+        # tex_for_orgmode
         thk-emacs
         # thunderbird
         # tig # text mode interface to git (to browse sparse checkouts)
@@ -253,25 +251,25 @@ in
         vcsh
         vim # Do not forget to add an editor to edit configuration.nix! The Nano editor is also installed by default.
         # virtiofsd
-        vlc
-        watchexec
-        wavemon
-        wdisplays
+        # vlc
+        # watchexec
+        # wavemon
+        # wdisplays
         wget
         wl-clipboard
-        wl-screenrec
+        # wl-screenrec
         wlopm # wayland output power management, used by swayidle, swaylock
         wlr-randr
-        wlr-which-key
+        # wlr-which-key
         wpaperd
         xdg-utils # xdg-open
-        xwayland-satellite
-        xlsclients # find out which running apps use xwayland
-        xwininfo # get X11 info by clicking on window
+        # xwayland-satellite
+        # xlsclients # find out which running apps use xwayland
+        # xwininfo # get X11 info by clicking on window
         yt-dlp
-        thk-nur.yt2feed
+        yt2feed
         zip
-        upkgs.zmx
+        zmx
       ];
   };
 
@@ -340,6 +338,7 @@ in
     settings = {
       cores = 1;
       extra-experimental-features = [ "flakes" "nix-command" ];
+      http-connections = 1;
       max-jobs = 1;
       max-substitution-jobs = 1;
       trusted-users = [ "@wheel" ];
@@ -353,12 +352,15 @@ in
 
     overlays = [
       (final: prev: {
-        ladybird = upkgs.ladybird;
-        mpv = upkgs.mpv; # issue 18347
-        river = upkgs.river;
-        wpaperd = upkgs.wpaperd;
-        #        yt-dlp = upkgs.yt-dlp;
+        #ladybird = upkgs.ladybird;
+        #mpv = upkgs.mpv; # issue 18347
+        #river = upkgs.river;
+        #yt-dlp = upkgs.yt-dlp;
         yt-dlp = upkgs.callPackage (import ./packages/yt-dlp.nix) {};
+        zmx = upkgs.zmx;
+      })
+      (final: prev: {
+        yt2feed = pkgs.callPackage (import ./packages/yt2feed.nix) {};
       })
       (import ./lib/autopatch.nix { inherit lib; patchesDir = ./patches; })
     ];
@@ -398,7 +400,10 @@ in
       enable = true;
       #package = pkgs.librewolf;
     };
-    fish.enable = true; # make sure it's there even if it's also configured in home-manager
+    fish = {
+      generateCompletions = false;
+      enable = true; # make sure it's there even if it's also configured in home-manager
+    };
     gnupg.agent = {
       enable = true;
       # enableSSHSupport = true; # TODO
@@ -436,7 +441,7 @@ in
         global.font = "DejaVu Sans 12";
       };
     };
-    gnome.gcr-ssh-agent.enable = lib.mkForce false; # seems this gets enabled by niri?
+    gnome.gcr-ssh-agent.enable = false;
     graphical-desktop.enable = true;
     libinput.enable = true;
     logind.settings.Login = {
@@ -470,45 +475,6 @@ in
     upower.enable = true;
   };
 
-  specialisation = {
-    niri.configuration = {
-      programs = {
-        niri.enable = true;
-        rau.enable = false;
-      };
-      services = {
-        autologin.leader = "${pkgs.niri}/bin/niri-session";
-      };
-      systemd.user.services = {
-        swayidle =
-          let
-            lockcmd = "${pkgs.swaylock}/bin/swaylock";
-            niricmd = "${pkgs.niri}/bin/niri msg action";
-          in
-            {
-              after = [ "niri.service" ];
-              description = "Idle manager for Wayland";
-              documentation = [ "man:swayidle(1)" ];
-              partOf = [ "graphical-session.target" ];
-              serviceConfig = {
-                ExecStart = ''${pkgs.swayidle}/bin/swayidle -w \
-                            timeout 180 '${niricmd} power-off-monitors' \
-                                        resume '${niricmd} power-on-monitors' \
-                                                    '';
-                #Restart = "always";
-              };
-              unitConfig = {
-                ConditionEnvironment = "WAYLAND_DISPLAY";
-              };
-              wantedBy = [ "graphical-session.target" ];
-            };
-        waybar.serviceConfig = {
-          ExecStart = [ "" "${pkgs.waybar}/bin/waybar -c %h/.config/waybar/config.niri.jsonc" ];
-        };
-      };
-    };
-  };
-
   swapDevices = [{ device = "/dev/disk/by-label/NixOS-Swap"; }];
 
   system = {
@@ -530,20 +496,20 @@ in
     };
     copyq = {
       description = "CopyQ Clipboard manager";
-      after = [ "niri.service" "rau.service" ];
+      after = [ "rau.service" ];
       wantedBy = [ "graphical-session.target" ];
       serviceConfig.ExecStart = "${pkgs.copyq}/bin/copyq";
     };
     inhibridge = {
       description = "bridge freedesktop.org ScreenSaver inhibitions to systemd-inhibit";
-      after = [ "niri.service" "rau.service" ];
+      after = [ "rau.service" ];
       wantedBy = [ "graphical-session.target" ];
       serviceConfig.ExecStart = "${pkgs.inhibridge}/bin/inhibridge";
     };
     kanshi = {
       description = "automatically apply display configs";
       # After niri to ensure WAYLAND_DISPLAY is set
-      after = [ "niri.service" "rau.service" ];
+      after = [ "rau.service" ];
       wantedBy = [ "graphical-session.target" ];
       serviceConfig = {
         ExecStart = "${pkgs.kanshi}/bin/kanshi";
@@ -552,7 +518,7 @@ in
     };
     pasystray = {
       description = "PulseAudio systray";
-      after = [ "niri.service" "rau.service" ];
+      after = [ "rau.service" ];
       wantedBy = [ "graphical-session.target" ];
       serviceConfig.ExecStart = "${pkgs.pasystray}/bin/pasystray";
     };
@@ -610,10 +576,6 @@ in
         RestartSteps = 3;
         RestartMaxDelaySec = 60;
       };
-      unitConfig = {
-        #TODO ConditionEnvironment = "XDG_CURRENT_DESKTOP=niri";
-        #X-Restart-Triggers=/nix/store/zaf2ssvamkd4af6h5dib8diwlv5m31fr-wpaperd-wallpaper
-      };
       wantedBy = [ "graphical-session.target" ];
     };
   };
@@ -626,11 +588,11 @@ in
     shell = pkgs.fish;
   };
 
-  users.users.test = {
+  /*users.users.test = {
     isNormalUser = true;
     extraGroups = [ "input" "video" "wheel" ];
     shell = pkgs.fish;
-  };
+  };*/
 
   xdg.mime = {
     enable = true;
@@ -655,7 +617,6 @@ in
     ];
 
     config = {
-      # niri ships its own niri-portals.conf, nothing needed
       # TODO: configure this for rau session
       rau.default = [ "wlr" ];
       rau."org.freedesktop.impl.portal.ScreenCast" = [ "wlr" ];

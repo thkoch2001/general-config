@@ -37,8 +37,8 @@ python.pkgs.buildPythonApplication rec {
   '';*/
   postPatch = ''
     substituteInPlace setup.cfg \
-      --replace-warn "msgpack >=1.0.3, <=1.0.4" "msgpack >=1.0.3, <=1.1.2" \
-      --replace-warn "platformdirs >=3.0.0, <4.0.0" "platformdirs >=3.0.0, <=4.5.1"
+      --replace-warn "msgpack >=1.0.3, <=1.0.4" "msgpack >=1.0.3, <=1.2.4" \
+      --replace-warn "platformdirs >=3.0.0, <4.0.0" "platformdirs >=3.0.0, <=4.11.3"
     substituteInPlace src/borg/helpers/msgpack.py \
       --replace-warn "# DO NOT CHANGE OR REMOVE! See also requirements and comments in setup.py." \
       "return True"
@@ -92,7 +92,10 @@ python.pkgs.buildPythonApplication rec {
   ];
 
   makeWrapperArgs = [
-    ''--prefix PATH ':' "${openssh}/bin"''
+    "--prefix"
+    "PATH"
+    ":"
+    "${lib.makeBinPath [ openssh ]}"
   ];
 
   /*preInstallSphinx = ''

@@ -5,6 +5,7 @@
 
 ;; TODO review emacs/etc/presets/newcomers-presets-mode.el
 ;; - https://sachachua.com/blog/2026/04/what-s-in-the-emacs-newcomers-presets-theme/
+;; - Treesitter https://s.conao3.com/blog/2026/092152
 
 
 ;; completion stuff:
@@ -15,7 +16,12 @@
 
 (setq default-directory "~/")
 (set-face-attribute 'default nil :height 130)
+
+(require 'package)
+(add-to-list 'package-archives '("melpa" . "https://melpa.org/packages/") t)
 (package-initialize)
+(unless package-archive-contents
+  (package-refresh-contents))
 
 (defun thk-state-file (path)
   (concat "~/.local/state/emacs/" path))
@@ -35,6 +41,8 @@
   (backup-by-copying t)
   (backup-directory-alist `(("." . ,(thk-state-file "backup"))))
   (blink-cursor-mode t)
+  (bookmark-default-file (thk-state-file "bookmarks"))
+  (bookmark-save-flag 1)
   (calendar-week-start-day 1)
   ;; (completion-cycle-threshold t)
   (column-number-mode t)
@@ -48,6 +56,12 @@
   (delete-selection-mode t)
                                         ; show sizes in dires as human readable
   (dired-listing-switches "-alh")
+  (display-time-world-list
+    '(("Europe/Berlin" "Berlin")
+      ("America/New_York" "New York")
+      ("America/Los_Angeles" "San Francisco")
+      ("Europe/Bucharest" "Bucarest")
+      ("Asia/Tokyo" "Tokyo")))
   (editorconfig-mode t)
   (enable-remote-dir-locals t) ; test https://debbugs.gnu.org/12145
   ;; '(fido-vertical-mode t)
@@ -88,13 +102,20 @@
   ;; see window-min-height
   (temp-buffer-max-height 10)
   (tool-bar-mode nil)
+  (transient-history-file (thk-state-file "transient/history.el"))
+  (uniquify-buffer-name-style 'reverse nil (uniquify))
   (use-dialog-box nil)
   (use-file-dialog nil) ; prevents endless loop with filechooser.el https://codeberg.org/rahguzar/filechooser/pulls/23
   (vc-make-backup-files t)
   (version-control t)
   (visible-bell t)
+  (whitespace-line-column 120)
+  (whitespace-style '(face trailing tabs lines newline missing-newline-at-eof empty indentation
+                           space-after-tab space-before-tab tab-mark))
   ;; prevent frequent resizes of completions or other temp-buffer-resize-mode windows
   (window-min-height 7)
+  (woman-fill-column 100)
+  (woman-fill-frame nil)
 
 ;;; newcomers presets
 ;; https://sachachua.com/blog/2026/04/what-s-in-the-emacs-newcomers-presets-theme/
@@ -165,14 +186,14 @@
   :hook
   ((markdown-mode . visual-line-mode))
   :config
-  (dolist (mode '(Custom-mode help-mode Info-mode ibuffer-mode
-                  elisp-refs-mode proced-mode process-menu-mode))
+  (dolist (mode '(Custom-mode dired-mode help-mode Info-mode ibuffer-mode
+                  elisp-refs-mode Man-mode proced-mode process-menu-mode))
     (add-to-list 'quit-window-kill-buffer mode))
   )
 
 (defun thk-text-prog-mode-init ()
-  (setq-local show-trailing-whitespace t)
-  (delete-trailing-whitespace-mode))
+  (delete-trailing-whitespace-mode)
+  (whitespace-mode))
 
 (defun thk-prog-mode-init ()
   (thk-text-prog-mode-init)
@@ -199,7 +220,6 @@
 (add-hook 'nxml-mode-hook #'thk-nxml-mode-init)
 
 (defun thk-emacs-lisp-init ()
-  (rainbow-delimiters-mode)
   ;; Set up outline folding and movement for top-level Emacs Lisp forms.
   (setq-local outline-regexp "^;;;; \\|^;;; \\|^(")
   (outline-minor-mode 1)
@@ -223,62 +243,15 @@
         ((looking-at "\\s\)") (forward-char 1) (backward-list 1))
         (t (self-insert-command (or arg 1)))))
 
-(add-to-list 'default-frame-alist '(alpha-background . 0))
-
-(defun thk-desktop-on ()
-  (set-frame-parameter (selected-frame) 'alpha-background 0)
-  ;(setq-local old-mode-line-format mode-line-format)
-  ;(setq-local mode-line-format nil)
-  ; Unfortunately there is no hook to add the following line at buffer creation time
-  (add-hook 'after-change-functions 'thk-transparency-scratch-hook 0 t)
-  )
-
-(defun thk-desktop-off ()
-  (set-frame-parameter (selected-frame) 'alpha-background 100)
-  ;(if (local-variable-p old-mode-line-format)
-  ;    (setq-local mode-line-format old-mode-line-format))
-  )
-
-; args parameter necessary for 'after-change-functions
-(defun thk-transparency-scratch-hook (&rest _args)
-  "hook to disable transparency in *scratch* buffer on first keypress"
-  (if (= (buffer-size (current-buffer)) 0)
-      (thk-desktop-on)
-    (thk-desktop-off)
-    )
-  )
-
-(defun thk-transparency (&rest _args)
-  "transparency"
-  (if (and
-       (string= "*scratch*" (buffer-name))
-       (= 0 (buffer-size))
-       (= 1 (count-windows))
-       )
-      (thk-desktop-on)
-    (thk-desktop-off)
-    )
-  )
-
-(add-hook 'window-selection-change-functions 'thk-transparency)
-(add-hook 'window-configuration-change-hook 'thk-transparency)
-
 (use-package ace-window
-  :bind (
-         ("M-o" . ace-window)
-         )
-  )
+  :ensure t
+  :vc (:url "https://github.com/abo-abo/ace-window"
+       :rev "7003c88cd9cad58dc35c7cd13ebc61c355fb5be7") ; 0.10.0
+  :bind (("M-o" . ace-window)))
 
 ;(use-package apache-mode)
 
-(use-package atomic-chrome
- )
-
-(use-package bookmark
-  :custom
-  (bookmark-default-file (thk-state-file "bookmarks"))
-  (bookmark-save-flag 1)
-)
+;(use-package atomic-chrome)
 
 ;; (use-package casual
 ;;   :ensure t
@@ -317,17 +290,12 @@
   (global-completion-preview-mode 1)
   :config
   (with-eval-after-load 'org
-    (add-to-list 'completion-preview-commands #'org-self-insert-command))
-  )
-
-(use-package eglot
-  :ensure t
-  :custom
-  (eglot-connect-timeout 120)
-  )
+    (add-to-list 'completion-preview-commands #'org-self-insert-command)))
 
 (use-package elfeed
   :ensure t
+  :vc (:url "https://github.com/emacs-elfeed/elfeed"
+       :rev "d76d43699a1348077bada2c4a313f256f8b377c3") ; 4.2.2
   :custom
   (elfeed-feeds
    '(("https://planet.emacslife.com/atom.xml" emacs it)
@@ -349,16 +317,23 @@
   (add-to-list 'quit-window-kill-buffer 'elfeed-show-mode)
   )
 
-(use-package envrc
-  :hook (after-init . envrc-global-mode)
-  )
-
-(use-package eww
+(use-package elisp-refs
   :ensure t
-  )
+  :vc (:url "https://github.com/Wilfred/elisp-refs"
+       :rev "541a064c3ce27867872cf708354a65d83baf2a6d"))
+
+;; (use-package envrc
+;;   :hook (after-init . envrc-global-mode)
+;;   )
+
+(use-package ghostel
+  :config
+  (add-to-list 'ghostel-eval-cmds '("magit-status-setup-buffer" magit-status-setup-buffer)))
 
 (use-package git-auto-commit-mode
   :ensure t
+  :vc (:url "https://github.com/ryuslash/git-auto-commit-mode"
+       :rev "a7b59acea622a737d23c783ce7d212fefb29f7e6")
 )
 
 ;; (use-package gptel
@@ -379,18 +354,20 @@
 ;;      ))
 ;;   )
 
-(use-package graphviz-dot-mode
-  :ensure t
-  )
+;; (use-package graphviz-dot-mode
+;;   :ensure t
+;;   )
 
 ;; (use-package haskell-mode
 ;;   :ensure t
 ;;   )
 
 (use-package helpful
-  :functions
-  helpful-callable helpful-variable helpful-key
   :ensure t
+  :vc (:url "https://github.com/Wilfred/helpful"
+       :rev "03756fa6ad4dcca5e0920622b1ee3f70abfc4e39")
+  :commands
+  helpful-callable helpful-variable helpful-key
   :bind (
     ("C-h f" . 'helpful-callable)
     ("C-h v" . 'helpful-variable)
@@ -441,16 +418,16 @@ Keeps flex's filtering and scoring but suppresses the merge:
   - no candidates           -> nil   (no match)
   - exactly one candidate   -> complete it fully
   - two or more candidates  -> return STRING unchanged, so TAB only
-							   pops the *Completions* list.
+    pops the *Completions* list.
 
 STRING, TABLE, PRED and POINT are the usual `try-completion' args."
   (let ((all (completion-flex-all-completions string table pred point)))
-	(cond
-	 ((null all) nil)
-	 ((= (safe-length all) 1)
-	  (let ((sole (car all)))
-		(if (string= sole string) t (cons sole (length sole)))))
-	 (t (cons string point)))))
+    (cond
+     ((null all) nil)
+     ((= (safe-length all) 1)
+      (let ((sole (car all)))
+        (if (string= sole string) t (cons sole (length sole)))))
+     (t (cons string point)))))
 
 (defun thk/minibuffer-truncate-lines ()
   "Keep minibuffer lines unwrapped."
@@ -460,10 +437,10 @@ STRING, TABLE, PRED and POINT are the usual `try-completion' args."
 (use-package minibuffer
   :ensure nil
   :bind (:map minibuffer-visible-completions-up-down-map
-		      ("C-n" . minibuffer-next-completion)
-		      ("C-p" . minibuffer-previous-completion))
+              ("C-n" . minibuffer-next-completion)
+              ("C-p" . minibuffer-previous-completion))
   :hook ((minibuffer-setup . cursor-intangible-mode)
-		 (minibuffer-setup . thk/minibuffer-truncate-lines))
+         (minibuffer-setup . thk/minibuffer-truncate-lines))
   :custom
   (completion-auto-help t)
   (completion-auto-select 'second-tab)
@@ -495,12 +472,12 @@ STRING, TABLE, PRED and POINT are the usual `try-completion' args."
   (tab-always-indent 'complete)
   :config
   (add-to-list 'completion-styles-alist
-			   '(flex-noinsert
-				 my/flex-noinsert-try-completion
-				 completion-flex-all-completions
-				 "Flex matching that never extends input on TAB."))
+               '(flex-noinsert
+                 my/flex-noinsert-try-completion
+                 completion-flex-all-completions
+                 "Flex matching that never extends input on TAB."))
   (put 'flex-noinsert 'completion--adjust-metadata
-	   'completion--flex-adjust-metadata))
+       'completion--flex-adjust-metadata))
 
 (use-package mixed-pitch
   :ensure t
@@ -510,10 +487,10 @@ STRING, TABLE, PRED and POINT are the usual `try-completion' args."
   :ensure t
 )
 
-(use-package nov
-  :ensure t
-  :mode ("\\.epub\\'" . nov-mode)
-)
+;; (use-package nov
+;;   :ensure t
+;;   :mode ("\\.epub\\'" . nov-mode)
+;; )
 
 (use-package org
   :ensure t
@@ -557,26 +534,32 @@ STRING, TABLE, PRED and POINT are the usual `try-completion' args."
 ;;   :ensure t
 ;;   )
 
-(use-package systemd
+(use-package rainbow-delimiters
   :ensure t
-  )
+  :vc (:url "https://github.com/Fanael/rainbow-delimiters"
+            :rev "f40ece58df8b2f0fb6c8576b527755a552a5e763")
+  :hook emacs-lisp-mode-hook)
 
-(use-package telega
-  :after (xdg)
-  ;; :bind (:map global-map ("C-x c" . (lambda (p) (interactive "P")
-  ;;                                   (if p (call-interactively #'telega-chat-with)
-  ;;                                     (telega))))
-  ;;        :map telega-chat-button-map ("a" . ignore))
-  :config
-  (telega-mode-line-mode 1)
+;; (use-package systemd
+;;   :ensure t
+;;   )
 
-  :custom
-  (telega-emoji-use-images nil)
-  (telega-directory  (expand-file-name "telega" (xdg-data-home)))
-  (telega-cache-dir  (expand-file-name "telega" (xdg-cache-home)))
-  ;; (telega-completing-read-function #'completing-read)
-  (telega-video-player-command "vlc")
-  )
+;; (use-package telega
+;;   :after (xdg)
+;;   ;; :bind (:map global-map ("C-x c" . (lambda (p) (interactive "P")
+;;   ;;                                   (if p (call-interactively #'telega-chat-with)
+;;   ;;                                     (telega))))
+;;   ;;        :map telega-chat-button-map ("a" . ignore))
+;;   :config
+;;   (telega-mode-line-mode 1)
+
+;;   :custom
+;;   (telega-emoji-use-images nil)
+;;   (telega-directory  (expand-file-name "telega" (xdg-data-home)))
+;;   (telega-cache-dir  (expand-file-name "telega" (xdg-cache-home)))
+;;   ;; (telega-completing-read-function #'completing-read)
+;;   (telega-video-player-command "vlc")
+;;   )
 
 (use-package term-sessions
   :vc (:url "https://github.com/ArthurHeymans/emacs-term-sessions.git"
@@ -601,16 +584,6 @@ STRING, TABLE, PRED and POINT are the usual `try-completion' args."
       (quit-window)
       (term-sessions-open session))))
 
-(use-package time
-  :custom
-  (display-time-world-list
-    '(("Europe/Berlin" "Berlin")
-      ("America/New_York" "New York")
-      ("America/Los_Angeles" "San Francisco")
-      ("Europe/Bucharest" "Bucarest")
-      ("Asia/Tokyo" "Tokyo")))
-  )
-
 (use-package tramp
   :custom
   (tramp-persistency-file-name (thk-state-file "tramp-connection-history"))
@@ -620,12 +593,6 @@ STRING, TABLE, PRED and POINT are the usual `try-completion' args."
   ;; https://emacs.stackexchange.com/questions/74651/how-to-configure-eglot-over-tramp
   (add-to-list 'tramp-remote-path 'tramp-own-remote-path)
   (tramp-change-syntax 'simplified)
-  )
-
-(use-package transient
-  :ensure t
-  :custom
-  (transient-history-file (thk-state-file "transient/history.el"))
   )
 
 (use-package treemacs
@@ -639,38 +606,33 @@ STRING, TABLE, PRED and POINT are the usual `try-completion' args."
 
 (use-package trust-manager
   :defer 1
+  :vc (:url "https://git.sr.ht/~eshel/trust-manager"
+       :rev "e527653dc41fa59a4a8af63dc4bfb4b4a8f9f68a")
   :custom
   (trust-manager-mode t))
-
-(use-package uniquify
-  :custom
-  (uniquify-buffer-name-style 'reverse nil (uniquify))
-)
 
 (use-package visual-fill-column
   :ensure t
   :hook visual-line-mode)
 
-(use-package woman
-  :custom
-  (woman-fill-column 100)
-  (woman-fill-frame nil)
-)
-
 (use-package ws-butler
   :ensure t
-  )
+  :vc (:url "https://github.com/lewang/ws-butler"
+       :rev "67c49cfdf5a5a9f28792c500c8eb0017cfe74a3a")
+  :custom
+  (ws-butler-convert-leading-tabs-or-spaces t)
+  :hook prog-mode)
 
-(use-package yaml-mode
-  )
+;; (use-package yaml-mode
+;;   )
 
-(use-package yasnippet
-  :ensure t
-  )
+;; (use-package yasnippet
+;;   :ensure t
+;;   )
 
-(use-package yasnippet-snippets
-  :ensure t
-  )
+;; (use-package yasnippet-snippets
+;;   :ensure t
+;;   )
 
 ; https://kickingvegas.github.io/casual/index.html#SEC_Contents
 (require 'casual)
@@ -678,7 +640,11 @@ STRING, TABLE, PRED and POINT are the usual `try-completion' args."
 ;(keymap-set calc-alg-map "C-o" #'casual-calc-tmenu)
 (keymap-set dired-mode-map "C-o" #'casual-dired-tmenu)
 ; https://kickingvegas.github.io/casual/EWW-Install.html
-(keymap-set eww-mode-map "C-o" #'casual-eww-tmenu)
+
+; TODO: Debugger entered--Lisp error: (void-variable eww-mode-map)
+;  (keymap-set eww-mode-map "C-o" #'casual-eww-tmenu)
+
+; (keymap-set eww-mode-map "C-o" #'casual-eww-tmenu)
 ; (keymap-set eshell-mode-map "C-o" #'casual-eshell-tmenu)
 (keymap-set help-mode-map "C-o" #'casual-help-tmenu)
 ; not yet in nixos?
@@ -687,8 +653,11 @@ STRING, TABLE, PRED and POINT are the usual `try-completion' args."
 ;(keymap-set ibuffer-mode-map "C-o" #'casual-ibuffer-tmenu)
 ;(keymap-set ibuffer-mode-map "F" #'casual-ibuffer-filter-tmenu)
 ;(keymap-set ibuffer-mode-map "s" #'casual-ibuffer-sortby-tmenu)
-(keymap-set Info-mode-map "C-o" #'casual-info-tmenu)
-(keymap-set Man-mode-map "C-o" #'casual-man-tmenu)
+; TODO (keymap-set Info-mode-map "C-o" #'casual-info-tmenu)
+
+; TODO Debugger entered--Lisp error: (void-variable Man-mode-map)
+;  (keymap-set Man-mode-map "C-o" #'casual-man-tmenu)
+; (keymap-set Man-mode-map "C-o" #'casual-man-tmenu)
 ;(keymap-set reb-mode-map "C-o" #'casual-re-builder-tmenu)
 ;(keymap-set reb-lisp-mode-map "C-o" #'casual-re-builder-tmenu)
                                         ;(keymap-set bookmark-bmenu-mode-map "C-o" #'casual-bookmarks-tmenu)
@@ -715,8 +684,8 @@ STRING, TABLE, PRED and POINT are the usual `try-completion' args."
 (when (not (functionp 'outline-occur))
   (add-to-list 'display-buffer-alist
                '((major-mode . occur-mode)
-		         (display-buffer-pop-up-window)
-		         (post-command-select-window . t)))
+                 (display-buffer-pop-up-window)
+                 (post-command-select-window . t)))
   (defun outline-occur ()
   "Navigate the current buffer's outline using `occur'.
 The `outline-regexp' variable is used to find the beginning of the

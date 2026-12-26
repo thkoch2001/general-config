@@ -9,17 +9,28 @@
   withToolkitScrollBars = false;
 }).overrideAttrs (old: {
   pname = "emacs31-gpu";
-  version = "31.devel-gpu";
+  version = "wayland-31";
 
   src = pkgs.fetchFromCodeberg {
     owner = "ezemtsov";
     repo = "emacs";
-    #    tag = "v${finalAttrs.version}";
-    rev = "d5dcd3a167f30e7eea0e29c7aef735e729a3fa5c";
-    hash = "sha256-QQbD5gK64+H6LOnHAar0d8lrjqpwUWa9jEkwyqQ4iwI=";
+    # tag = "v${finalAttrs.version}";
+    rev = "wayland-31";
+    hash = "sha256-q5tRRc7D7bWv8idREee0RRaets9JHcDIHV4g2qEWX4Y=";
   };
 
-  patches = pkgs.lib.drop 2 old.patches;
+  patches =
+    let
+      excludedPatches = [
+        "CVE-2026-108976.patch"
+        "CVE-2024-53920.patch"
+        "fix-arbitrary-code-execution-in-dot-dir-locals-dot-el-handling.patch"
+        "fix-regression-after--fix-arbitrary-code-execution-in-dot-dir-locals-dot-el-handling.patch"
+      ];
+    in
+    pkgs.lib.filter
+      (p: !(pkgs.lib.any (excluded: pkgs.lib.hasInfix excluded (toString p)) excludedPatches))
+      (old.patches or []);
 
   # Drop the image opt-outs the bare (no-GTK) build inherits, then turn the
   # backends and image support we want back on.
@@ -50,6 +61,8 @@
     wayland
     wayland-protocols
     libxkbcommon
+    libgbm
+    libdrm
   ]);
 
   nativeBuildInputs = old.nativeBuildInputs ++ (with pkgs; [ autoconf automake wayland-scanner ]);

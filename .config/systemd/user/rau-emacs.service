@@ -12,7 +12,7 @@ Requires=river.service
 ExecSearchPath=/run/current-system/sw/bin
 Type=simple
 Slice=session.slice
-ExecStart=emacs --load=%E/emacs/rau-init.el
+ExecStart=emacs --debug-init --load=%E/emacs/rau-init.el
 WorkingDirectory=%h
 
 # Emacs will exit with status 15 after having received SIGTERM, which

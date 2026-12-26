@@ -3,64 +3,66 @@ let
   emacs-gpu = pkgs.callPackage (import ./packages/emacs-gpu.nix) {
     pkgs=upkgs;
   };
-  emacs = upkgs.emacs31-pgtk;
-  # emacs = emacs-gpu; # ezemtsov's skia Emacs
+  myEmacs = pkgs.emacs31-pgtk;
+  # myEmacs = emacs-gpu; # ezemtsov's skia Emacs
+  myEmacsPackages = pkgs.emacsPackagesFor myEmacs;
+  ghostel = upkgs.emacsPackages.ghostel;
 in
-with pkgs; (emacsPackagesFor emacs).emacsWithPackages (
+(with pkgs; myEmacsPackages.emacsWithPackages (
   epkgs:
   (with epkgs.elpaPackages; [
-    ace-window
-    company
-    inspector
+#    ace-window
+#    company
+    # inspector
     # org # included in emacs
     # org-modern # https://github.com/minad/org-modern
-    tree-inspector
+    # tree-inspector
   ]) ++ (with epkgs.melpaPackages; [
-    apache-mode
-    atomic-chrome
+#    apache-mode
+#    atomic-chrome
     casual-suite
     # ednc # TODO https://github.com/sinic/ednc
-    elisp-def # TODO https://github.com/Wilfred/elisp-def
-    envrc
-    git-auto-commit-mode
-    graphviz-dot-mode
+#    elfeed
+#    elisp-def # TODO https://github.com/Wilfred/elisp-def
+#    envrc
+#    git-auto-commit-mode
+#    graphviz-dot-mode
     # haskell-mode
-    helpful
-    keycast # TODO https://github.com/tarsius/keycast
+#    helpful
+#    keycast # TODO https://github.com/tarsius/keycast
     lgr # dependency of rau
-    literate-calc-mode # TODO https://irreal.org/blog/?p=14195
+#    literate-calc-mode # TODO https://irreal.org/blog/?p=14195
     magit
     markdown-mode
     mixed-pitch
-    nerd-icons
+#    nerd-icons
     nix-mode
-    nov
+#    nov
     # ollama-buddy # AI
-    package-lint
+#    package-lint
     paredit
-    rainbow-delimiters
+#    rainbow-delimiters
     rust-mode
     solarized-theme
     # systemd
-    telega
+#    telega
     treemacs
-    trust-manager
+#    trust-manager
     visual-fill-column
-    yaml-mode
-    yasnippet-snippets
-    zig-mode
+#    yaml-mode
+#    yasnippet-snippets
+#    zig-mode
   ]) ++ (with epkgs.nongnuPackages; [
     # eat # emulate a terminal https://codeberg.org/akib/emacs-eat
     # TODO
     # https://www.grothe.us/presentations/emacsconf-202512-emacs-private-ai.pdf
     # gptel
-    ws-butler
+#    ws-butler
   ]) ++ [
-    upkgs.emacsPackages.elfeed
+    ghostel
     # TODO
     # https://github.com/dakra/ghostel
     # https://dakra.github.io/ghostel/
-    upkgs.emacsPackages.ghostel
   ]
   /*
     pandoc-mode?
@@ -112,4 +114,8 @@ with pkgs; (emacsPackagesFor emacs).emacsWithPackages (
     elpa-magit-section
     auctex
   */
-)
+)).overrideAttrs (old: {
+  passthru = (old.passthru or {}) // {
+    ghostelFish = "${ghostel}/share/emacs/site-lisp/elpa/ghostel-${ghostel.version}/etc/shell/ghostel.fish";
+  };
+})
